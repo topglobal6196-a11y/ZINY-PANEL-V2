@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZINY PANEL V2 - ULTIMATE</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        
+        body {
+            background: #000;
+            background-image: radial-gradient(circle at center, #1a001a 0%, #000 100%);
+            color: #fff;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; margin: 0; overflow: hidden;
+        }
+
+        .container {
+            width: 380px; background: rgba(15, 15, 15, 0.95);
+            backdrop-filter: blur(15px); border: 1px solid #ff007a;
+            border-radius: 15px; padding: 25px;
+            box-shadow: 0 0 30px rgba(255, 0, 122, 0.4); text-align: center;
+        }
+
+        h2 { color: #ff007a; margin: 0; text-transform: uppercase; letter-spacing: 3px; }
+        .version-label { font-size: 0.6rem; color: #00e5ff; margin-bottom: 20px; display: block; }
+
+        input {
+            width: 100%; padding: 12px; margin: 8px 0;
+            background: #111; border: 1px solid #333;
+            color: #ff007a; border-radius: 8px; outline: none; text-align: center;
+        }
+
+        .game-selector { display: flex; gap: 10px; margin-bottom: 15px; }
+        .game-btn {
+            flex: 1; padding: 10px; background: #222; border: 1px solid #444;
+            color: #888; cursor: pointer; border-radius: 5px; font-size: 0.8rem; font-weight: bold;
+            transition: 0.3s;
+        }
+        .game-btn.active { border-color: #ff007a; color: #ff007a; background: rgba(255, 0, 122, 0.1); }
+
+        .btn-main {
+            width: 100%; padding: 12px; background: #ff007a;
+            border: none; color: white; font-weight: bold;
+            border-radius: 8px; cursor: pointer; margin-top: 10px;
+            text-transform: uppercase; transition: 0.3s;
+        }
+        .btn-main:hover { background: #ff3399; }
+
+        .btn-secondary {
+            width: 100%; padding: 10px; background: transparent;
+            border: 1px solid #444; color: #aaa;
+            border-radius: 8px; cursor: pointer; margin-top: 10px;
+            font-size: 0.8rem; transition: 0.3s;
+        }
+        .btn-secondary:hover { border-color: #ff007a; color: #ff007a; }
+
+        #panel-page { display: none; }
+        .menu-wrapper { text-align: left; max-height: 280px; overflow-y: auto; padding-right: 10px; margin-bottom: 10px; }
+        .menu-wrapper::-webkit-scrollbar { width: 4px; }
+        .menu-wrapper::-webkit-scrollbar-thumb { background: #ff007a; }
+
+        .category { font-size: 0.7rem; color: #00e5ff; margin: 12px 0 5px 0; text-transform: uppercase; border-bottom: 1px solid #333; }
+        .item { display: flex; justify-content: space-between; padding: 8px; background: rgba(255,255,255,0.03); margin-bottom: 4px; border-radius: 4px; font-size: 0.8rem; }
+        .check { cursor: pointer; accent-color: #ff007a; }
+
+        #injecting-page, #finish-page { display: none; }
+        .bar-bg { width: 100%; height: 8px; background: #222; border-radius: 4px; margin: 20px 0; overflow: hidden; }
+        .bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #ff007a, #8000ff); box-shadow: 0 0 10px #ff007a; }
+    </style>
+</head>
+<body>
+
+    <div id="login-page" class="container">
+        <h2>PANEL ZINY V2</h2>
+        <span class="version-label">BY ZINY V2</span>
+        <input type="text" id="user" placeholder="USERNAME">
+        <input type="password" id="pass" placeholder="PASSWORD">
+        <button class="btn-main" onclick="login()">LOGIN</button>
+        <p id="err" style="color: #ff4444; font-size: 0.7rem; margin-top: 10px;"></p>
+    </div>
+
+    <div id="panel-page" class="container">
+        <h3 style="margin:0 0 15px 0; color: #ff007a;">SELECT FEATURES</h3>
+        
+        <div class="game-selector">
+            <button class="game-btn" id="btn-ff" onclick="selectGame('Free Fire')">FREE FIRE</button>
+            <button class="game-btn" id="btn-max" onclick="selectGame('FF Max')">FF MAX</button>
+        </div>
+
+        <div class="menu-wrapper">
+            <div class="category">Combat Config</div>
+            <div class="item"><span>Auto Headshot</span><input type="checkbox" class="check"></div>
+            <div class="item"><span>Aim Lock (V2)</span><input type="checkbox" class="check"></div>
+            <div class="item"><span>Zero Recoil</span><input type="checkbox" class="check"></div>
+
+            <div class="category">Visual ESP</div>
+            <div class="item"><span>ESP Name</span><input type="checkbox" class="check"></div>
+            <div class="item"><span>ESP Line</span><input type="checkbox" class="check"></div>
+            <div class="item"><span>Wallhack Glass</span><input type="checkbox" class="check"></div>
+
+            <div class="category">VVIP Menu</div>
+            <div class="item"><span>Fast Medkit</span><input type="checkbox" class="check"></div>
+            <div class="item"><span>Antenna Head</span><input type="checkbox" class="check"></div>
+            <div class="item"><span>Speed 2.0x</span><input type="checkbox" class="check"></div>
+        </div>
+
+        <button class="btn-main" onclick="startInject()">INJECT TO <span id="target-game">...</span></button>
+    </div>
+
+    <div id="injecting-page" class="container">
+        <h2 id="percent" style="font-size: 3rem;">0%</h2>
+        <div id="log-info" style="font-size: 0.7rem; color: #00e5ff; font-family: monospace; letter-spacing: 1px;">INITIALIZING...</div>
+        <div class="bar-bg"><div id="fill" class="bar-fill"></div></div>
+    </div>
+
+    <div id="finish-page" class="container">
+        <div style="font-size: 50px; color: #00ff00; margin-bottom: 10px;">✔</div>
+        <h1 style="color: #fff; margin: 0;">Selesai!</h1>
+        <p id="finish-msg" style="font-size: 0.85rem; color: #aaa; margin-bottom: 25px;"></p>
+        
+        <button class="btn-main" onclick="backToMenu()">KEMBALI KE MENU</button>
+        <button class="btn-secondary" onclick="logout()">LOG OUT (KELUAR)</button>
+    </div>
+
+    <script>
+        let selectedGame = "";
+
+        function login() {
+            const u = document.getElementById('user').value;
+            const p = document.getElementById('pass').value;
+            if(u === "ZINYV2" && p === "ZINYIMUT") {
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('panel-page').style.display = 'block';
+            } else {
+                document.getElementById('err').innerText = "Akses Gagal! Periksa Kembali.";
+            }
+        }
+
+        function selectGame(game) {
+            selectedGame = game;
+            document.getElementById('target-game').innerText = game;
+            document.getElementById('btn-ff').classList.remove('active');
+            document.getElementById('btn-max').classList.remove('active');
+            if(game === 'Free Fire') document.getElementById('btn-ff').classList.add('active');
+            else document.getElementById('btn-max').classList.add('active');
+        }
+
+        function startInject() {
+            if(!selectedGame) return alert("Pilih Versi Game Terlebih Dahulu!");
+
+            document.getElementById('panel-page').style.display = 'none';
+            document.getElementById('injecting-page').style.display = 'block';
+            
+            let p = 0;
+            const fill = document.getElementById('fill');
+            const perc = document.getElementById('percent');
+            const log = document.getElementById('log-info');
+
+            const steps = ["SCANNING...", "BYPASSING...", "PATCHING...", "INJECTING...", "SCRIPT🔥...", "READY!"];
+
+            const timer = setInterval(() => {
+                p++;
+                fill.style.width = p + "%";
+                perc.innerText = p + "%";
+                
+                if(p % 17 === 0) log.innerText = steps[Math.floor(p/17)];
+
+                if(p >= 100) {
+                    clearInterval(timer);
+                    setTimeout(() => {
+                        document.getElementById('injecting-page').style.display = 'none';
+                        document.getElementById('finish-page').style.display = 'block';
+                        document.getElementById('finish-msg').innerText = "Semua fitur berhasil aktif di " + selectedGame;
+                    }, 600);
+                }
+            }, 40);
+        }
+
+        function backToMenu() {
+            document.getElementById('finish-page').style.display = 'none';
+            document.getElementById('panel-page').style.display = 'block';
+            // Reset Progress untuk inject berikutnya
+            document.getElementById('fill').style.width = "0%";
+            document.getElementById('log-info').innerText = "INITIALIZING...";
+        }
+
+        function logout() {
+            // Reset semua tampilan ke awal
+            document.getElementById('finish-page').style.display = 'none';
+            document.getElementById('login-page').style.display = 'block';
+            document.getElementById('user').value = "";
+            document.getElementById('pass').value = "";
+            document.getElementById('err').innerText = "";
+            selectedGame = "";
+            document.getElementById('target-game').innerText = "...";
+            document.getElementById('btn-ff').classList.remove('active');
+            document.getElementById('btn-max').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
